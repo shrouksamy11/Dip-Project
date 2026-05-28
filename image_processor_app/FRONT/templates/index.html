@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina | Pro Image Processor</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .noise-lab-container {
+            background: rgba(190, 149, 196, 0.05);
+            border: 1px dashed var(--mauve-primary);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    
+    <aside class="sidebar">
+        <h2 class="glow-text"><i data-lucide="eye"></i> Smart Vision</h2>
+
+
+        <div class="op-category">
+            <span class="op-category-title">Point Operations</span>
+            <button class="op-btn normal-op" data-op="addition"><i data-lucide="plus"></i> Addition</button>
+            <button class="op-btn normal-op" data-op="subtraction"><i data-lucide="minus"></i> Subtraction</button>
+            <button class="op-btn normal-op" data-op="division"><i data-lucide="divide"></i> Division</button>
+            <button class="op-btn normal-op" data-op="complement"><i data-lucide="contrast"></i> Complement</button>
+        </div>
+
+        <div class="op-category">
+            <span class="op-category-title">Color Operations</span>
+            <button class="op-btn normal-op" data-op="lighting"><i data-lucide="sun"></i> Light/Color</button>
+            <button class="op-btn normal-op" data-op="swap_channels"><i data-lucide="refresh-cw"></i> Swap R ↔
+                G</button>
+            <button class="op-btn normal-op" data-op="remove_red"><i data-lucide="x-circle"></i> Remove Red</button>
+        </div>
+
+        <div class="op-category">
+            <span class="op-category-title">Histogram</span>
+            <button class="op-btn normal-op" data-op="stretching"><i data-lucide="bar-chart"></i> Stretching</button>
+            <button class="op-btn normal-op" data-op="equalization"><i data-lucide="bar-chart-2"></i>
+                Equalization</button>
+        </div>
+
+        <div class="op-category">
+            <span class="op-category-title">Neighborhood</span>
+            <button class="op-btn normal-op" data-op="average"><i data-lucide="layers"></i> Average Filter</button>
+            <button class="op-btn normal-op" data-op="laplacian"><i data-lucide="maximize"></i> Laplacian
+                Filter</button>
+            <button class="op-btn normal-op" data-op="max"><i data-lucide="arrow-up-circle"></i> Max Filter</button>
+            <button class="op-btn normal-op" data-op="min"><i data-lucide="arrow-down-circle"></i> Min Filter</button>
+            <button class="op-btn normal-op" data-op="median"><i data-lucide="filter"></i> Median Filter</button>
+            <button class="op-btn normal-op" data-op="mode"><i data-lucide="pie-chart"></i> Mode Filter</button>
+        </div>
+
+        <div class="op-category">
+            <span class="op-category-title glow-text" style="color:var(--mauve-primary);">Noise Pipeline (Simulation &
+                Restoration)</span>
+
+            <div class="noise-lab-container">
+                <div class="noise-step">
+                    <span class="op-category-title" style="font-size: 0.85rem;">Step 1: Noise Addition</span>
+                    <select id="noiseType"
+                        style="width:100%; padding: 0.75rem; background: var(--bg-primary); color: white; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.5rem; outline: none; margin-top: 5px;">
+                        <option value="" disabled selected>Select Noise Type</option>
+                        <option value="salt_pepper_noise">Salt & Pepper Noise</option>
+                        <option value="gaussian_noise">Gaussian Noise</option>
+                    </select>
+                    <button id="addNoiseBtn" class="op-btn highlight-btn"
+                        style="width:100%; justify-content:center; margin-bottom:0;" disabled>
+                        <i data-lucide="plus-circle"></i> Add Noise
+                    </button>
+                </div>
+
+                <div class="noise-step" style="margin-top: 20px;">
+                    <span class="op-category-title" style="font-size: 0.85rem;">Step 2: Restoration Methods</span>
+                    <div id="restorationMethods"
+                        style="display: none; flex-direction: column; gap: 0.5rem; margin-top: 5px;">
+                        
+                    </div>
+                    <p id="restorationPlaceholder"
+                        style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 5px; text-align:center;">Add
+                        noise first.</p>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="op-category">
+            <span class="op-category-title">Segmentation</span>
+            <button class="op-btn normal-op" data-op="threshold_basic"><i data-lucide="scan"></i> Basic
+                Threshold</button>
+            <button class="op-btn normal-op" data-op="threshold_auto"><i data-lucide="zap"></i> Auto Threshold</button>
+            <button class="op-btn normal-op" data-op="threshold_adaptive"><i data-lucide="grid"></i> Adaptive
+                Threshold</button>
+        </div>
+
+        <div class="op-category">
+            <span class="op-category-title">Edge & Morph</span>
+            <button class="op-btn normal-op" data-op="sobel"><i data-lucide="split"></i> Sobel Operator</button>
+            <button class="op-btn normal-op" data-op="dilation"><i data-lucide="expand"></i> Dilation</button>
+            <button class="op-btn normal-op" data-op="erosion"><i data-lucide="shrink"></i> Erosion</button>
+            <button class="op-btn normal-op" data-op="opening"><i data-lucide="box"></i> Opening</button>
+        </div>
+
+        <div class="op-category">
+            <span class="op-category-title">Boundary</span>
+            <button class="op-btn normal-op" data-op="internal_boundary"><i data-lucide="circle"></i> Internal</button>
+            <button class="op-btn normal-op" data-op="external_boundary"><i data-lucide="circle-dashed"></i>
+                External</button>
+            <button class="op-btn normal-op" data-op="morph_gradient"><i data-lucide="gradient"></i> Morph
+                Gradient</button>
+        </div>
+        <div style="height: 50px;"></div> 
+    </aside>
+
+    
+    <main class="main-content">
+        <header class="header">
+            <div>
+                <h1 class="glow-text">Vision Lab Console</h1>
+                <p style="color: var(--text-secondary)">Simulation & Image Processing Suite</p>
+            </div>
+            <div class="controls">
+                <button id="applyBtn" class="btn-primary" disabled>
+                    <span class="loader" id="loader"></span>
+                    <i data-lucide="play"></i> Apply Operation
+                </button>
+                <button id="downloadBtn" class="btn-outline" disabled>
+                    <i data-lucide="download"></i> Download Image
+                </button>
+            </div>
+        </header>
+
+        
+        <div class="upload-container" id="dropZone">
+            <input type="file" id="fileInput" hidden accept="image/*">
+            <i data-lucide="upload-cloud" class="upload-icon"></i>
+            <h3>Drag & Drop or Click to Upload</h3>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem">Supports PNG, JPG, JPEG</p>
+        </div>
+
+        
+        <div class="display-grid" id="displayGrid">
+            <div class="img-box">
+                <h3>Original Image <i data-lucide="image"></i></h3>
+                <div class="img-wrapper">
+                    <img id="originalPreview" src="" alt="" style="display: none;">
+                    <p id="origPlaceholder" style="color: var(--text-secondary)">No image uploaded</p>
+                </div>
+            </div>
+            <div class="img-box" id="processedBox">
+                <h3 id="processedTitle">Processed Image <i data-lucide="wand-2"></i></h3>
+                <div class="img-wrapper">
+                    <img id="processedPreview" src="" alt="" style="display: none;">
+                    <p id="procPlaceholder" style="color: var(--text-secondary)">Waiting for operation...</p>
+                </div>
+            </div>
+            <div class="img-box" id="restoredBox" style="display: none;">
+                <h3>Restored Image <i data-lucide="wand-2"></i></h3>
+                <div class="img-wrapper">
+                    <img id="restoredPreview" src="" alt="" style="display: none;">
+                    <p id="restoredPlaceholder" style="color: var(--text-secondary)">Waiting for restoration...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', path='js/app.js') }}"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
