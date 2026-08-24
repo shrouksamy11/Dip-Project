@@ -78,13 +78,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function base64ToBlob(base64Data, contentType='image/png') {
-        const byteCharacters = atob(base64Data.split(',')[1]);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        try {
+            let base64 = base64Data;
+            if (base64Data.includes(',')) {
+                base64 = base64Data.split(',')[1];
+            }
+            const byteCharacters = atob(base64);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            return new Blob([byteArray], {type: contentType});
+        } catch (e) {
+            console.error('base64ToBlob error:', e);
+            return null;
         }
-        const byteArray = new Uint8Array(byteNumbers);
-        return new Blob([byteArray], {type: contentType});
     }
 
     normalOpButtons.forEach(btn => {
@@ -182,14 +191,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 procPlaceholder.style.display = 'none';
                 
                 noisyBlob = base64ToBlob(b64);
+                if (!noisyBlob) {
+                    throw new Error('Failed to create blob from processed image');
+                }
                 updateRestoration(type);
             } else {
-                alert('Error: ' + data.error);
-                procPlaceholder.innerText = 'Error occurred.';
+                throw new Error(data.error || 'Unknown error from server');
             }
         } catch(e) {
-            alert('Failed to connect to backend.');
-            procPlaceholder.innerText = 'Connection failed.';
+            console.error('Add noise error:', e);
+            alert('Error adding noise: ' + e.message);
+            procPlaceholder.innerText = 'Error occurred.';
+            restoredBox.style.display = 'none';
+            displayGrid.style.gridTemplateColumns = '1fr 1fr';
         } finally {
             addNoiseBtn.disabled = false;
             loader.style.display = 'none';
@@ -230,7 +244,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function restoreImage(operation) {
-        if (!noisyBlob) return;
+        if (!noisyBlob) {
+            alert('No noisy image available. Please add noise first.');
+            return;
+        }
 
         const formData = new FormData();
         formData.append('image', noisyBlob, 'noisy.png');
@@ -253,12 +270,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentDownloadSrc = restoredPreview.src;
                 downloadBtn.disabled = false;
             } else {
-                alert('Error: ' + data.error);
-                restoredPlaceholder.innerText = 'Error occurred.';
+                throw new Error(data.error || 'Unknown error from server');
             }
         } catch(e) {
-            alert('Failed to connect to backend.');
-            restoredPlaceholder.innerText = 'Connection failed.';
+            console.error('Restore error:', e);
+            alert('Error restoring image: ' + e.message);
+            restoredPlaceholder.innerText = 'Error occurred.';
         } finally {
             loader.style.display = 'none';
         }
